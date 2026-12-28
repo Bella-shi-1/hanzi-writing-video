@@ -121,7 +121,7 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
 .card .zi-img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 .modal-zi-img{width:46px;height:46px;object-fit:contain;display:block;background:#fff;
   border:1px solid var(--line);border-radius:6px}
-/* 封面页 */
+/* 封面页 —— 真实人教版语文教材封面 */
 #cover{display:block}
 #directory{display:none}
 .cover-hero{background:linear-gradient(135deg,#2b3a4a,#3d5468);color:#fff;
@@ -130,19 +130,29 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
 .cover-hero h1{font-size:30px;letter-spacing:2px}
 .cover-hero .sub{font-size:14px;color:#d3dde7;margin-top:10px}
 .cover-hero .tips{margin-top:16px;font-size:12px;color:#aebfcf}
-.cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:20px;margin-top:30px}
-.cover-card{border:1px solid var(--line);border-radius:16px;background:var(--paper);
-  box-shadow:var(--shadow);overflow:hidden;cursor:pointer;text-align:center;
-  transition:transform .15s,box-shadow .15s,border-color .15s;padding:16px 16px 18px}
-.cover-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(40,35,25,.14);border-color:var(--blue)}
-.cover-mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-  background:#f0ece3;border:1px solid var(--line);border-radius:10px;padding:6px}
-.cover-mosaic img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:4px}
-.cover-name{font-size:19px;font-weight:700;margin-top:14px;color:var(--ink)}
-.cover-meta{font-size:12px;color:var(--muted);margin-top:5px}
-.cover-go{display:inline-block;margin-top:12px;background:var(--blue);color:#fff;
-  font-size:13px;padding:7px 18px;border-radius:99px}
+.cover-shelf{background:radial-gradient(ellipse at 50% 0,#fbf8f0 0%,#f3eee3 70%,#ebe4d6 100%);
+  padding:34px 0 46px;border-bottom:1px solid var(--line)}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+  gap:34px 30px;max-width:1080px;margin:0 auto}
+.cover-card{cursor:pointer;text-align:center;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.cover-card:hover{transform:translateY(-9px) rotate(-.5deg)}
+/* 立体书本：真实封面图 + 纸页层叠 + 投影 */
+.cover-book{position:relative;aspect-ratio:210/297;border-radius:3px 9px 9px 3px;
+  background:#fff;overflow:hidden;border:1px solid rgba(110,90,60,.3);
+  box-shadow:
+    5px 3px 0 #fffdf8, 7px 4px 0 #e5ddcb, 8px 5px 0 #fffdf8, 10px 6px 0 #e0d7c4,
+    11px 7px 0 #fffdf8, 13px 8px 0 #d8cfbc,
+    16px 20px 30px rgba(48,38,24,.26), 3px 5px 10px rgba(48,38,24,.14)}
+.cover-photo{width:100%;height:100%;object-fit:cover;display:block}
+/* 左侧装订折痕，不遮挡封面内容 */
+.cover-book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;z-index:2;
+  background:linear-gradient(90deg,rgba(0,0,0,.30),rgba(0,0,0,.08) 55%,transparent);
+  pointer-events:none}
+.cover-cap{margin-top:20px}
+.cover-name{font-size:18px;font-weight:700;color:var(--ink)}
+.cover-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.cover-go{display:inline-block;margin-top:10px;background:var(--blue);color:#fff;
+  font-size:13px;padding:7px 18px;border-radius:99px;transition:background .15s}
 .cover-card:hover .cover-go{background:#244f78}
 .back-cover{display:inline-flex;align-items:center;gap:6px;margin:16px 0 0;
   border:1px solid var(--line);background:var(--paper);color:var(--ink);
@@ -154,8 +164,14 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
   .card .grid{width:54px;height:54px}.card .zi{font-size:34px}
   .result-info{margin-left:0}
   .cover-hero{padding:26px 0 24px}.cover-hero h1{font-size:23px}
-  .cover-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
-  .cover-card{padding:10px 10px 14px}.cover-name{font-size:16px}
+  .cover-shelf{padding:24px 0 30px}
+  .cover-grid{grid-template-columns:repeat(2,1fr);gap:24px 14px}
+  .cover-book{border-radius:2px 6px 6px 2px;
+    box-shadow:3px 2px 0 #fffdf8,5px 3px 0 #e5ddcb,6px 4px 0 #fffdf8,
+      8px 5px 0 #d8cfbc,10px 12px 18px rgba(48,38,24,.24)}
+  .cover-book::before{width:12px}
+  .cover-cap{margin-top:14px}.cover-name{font-size:15px}.cover-meta{font-size:11px}
+  .cover-go{font-size:12px;padding:6px 12px;margin-top:8px}
 }
 </style>
 </head>
@@ -165,11 +181,15 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
     <div class="wrap">
       <h1>简小知 · 小学写字视频</h1>
       <p class="sub">人教版（新修订统编版）· 一年级、二年级上下册 · 按教材顺序学写字</p>
-      <div class="tips">字形均取自写字视频里实际书写的样子 · 点击册次封面进入目录 · 点开汉字即可观看书写过程</div>
+      <div class="tips">字形均取自写字视频里实际书写的样子 · 点击课本封面进入目录 · 点开汉字即可观看书写过程</div>
+    </div>
+  </div>
+  <div class="cover-shelf">
+    <div class="wrap" style="padding:0 20px">
+      <div class="cover-grid" id="coverGrid"></div>
     </div>
   </div>
   <div class="wrap" style="padding-bottom:60px">
-    <div class="cover-grid" id="coverGrid"></div>
     <div class="legend"><span>共 800 条会写字 · 786 个写字视频 · 手机 Safari 可「添加到主屏幕」</span></div>
   </div>
 </div>
@@ -256,16 +276,20 @@ function thumbOf(it){
   const m = String(it.v).match(/(p\d{4})\.mp4/);
   return m ? IMG_BASE + m[1] + '.webp' : '';
 }
+// 真实教材封面图（取自 GitHub dev-wan/FreePEP 收录的人教版高清封面，转 WebP 存本地）
+const COVER_BASE = 'cover/';
 function renderCovers(){
   document.getElementById('coverGrid').innerHTML = DATA.books.map((b, bi) => {
     const items = FLAT.filter(it => it.bi === bi && it.v);
-    const mosaic = items.slice(0, 9).map(it =>
-      `<img loading="lazy" src="${thumbOf(it)}" alt="${escapeHtml(it.c)}">`).join('');
     return `<div class="cover-card" data-book="${b.id}">
-      <div class="cover-mosaic">${mosaic}</div>
-      <div class="cover-name">${b.title}</div>
-      <div class="cover-meta">${b.count} 个会写字 · ${items.length} 个写字视频</div>
-      <span class="cover-go">进入目录 →</span>
+      <div class="cover-book">
+        <img class="cover-photo" loading="lazy" src="${COVER_BASE}${b.id}.webp" alt="${escapeHtml(b.title)} 语文教材封面">
+      </div>
+      <div class="cover-cap">
+        <div class="cover-name">${b.title}</div>
+        <div class="cover-meta">${b.count} 个会写字 · ${items.length} 个写字视频</div>
+        <span class="cover-go">进入目录 →</span>
+      </div>
     </div>`;
   }).join('');
   document.querySelectorAll('.cover-card').forEach(el =>
