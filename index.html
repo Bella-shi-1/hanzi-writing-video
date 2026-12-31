@@ -45,6 +45,11 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
 .chk input{accent-color:var(--blue);width:15px;height:15px;margin:0}
 .result-info{font-size:13px;color:var(--muted);margin-left:auto}
 .result-info b{color:var(--blue)}
+.line-sel{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);
+  color:var(--ink);font-size:13px;outline:none;cursor:pointer}
+.line-sel:focus{border-color:var(--blue)}
+.line-tip{font-size:12px;color:var(--muted);margin:8px 0 0}
+.line-tip b{color:var(--blue)}
 .book-section{margin-top:26px}
 .book-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:4px solid var(--red);
   padding:6px 0 6px 12px;margin-bottom:14px}
@@ -213,6 +218,7 @@ h1{margin:0;font-size:25px;font-weight:700;letter-spacing:.5px}
       <input id="search" class="search" type="search" autocomplete="off" spellcheck="false" placeholder="搜索汉字 / 拼音（可不写声调）/ 课文，如：春、chun、金木水火土">
       <label class="chk"><input type="checkbox" id="onlyVideo"> 仅看有视频</label>
       <label class="chk"><input type="checkbox" id="hideLearned"> 隐藏已学会</label>
+      <select id="lineSel" class="line-sel" title="国内加速线路，播放失败时会自动切换"></select>
       <span class="result-info" id="resultInfo"></span>
     </div>
   </div>
@@ -269,20 +275,62 @@ let state = { book: 'g1-first', q: '', onlyVideo: false, hideLearned: false };
 let visible = FLAT.slice();
 let curIdx = -1;
 
+// 国内免费加速线路：GitHub 原仓库里的文件走公益反代，不花钱、不迁移数据
+const ORIGIN_BASE = 'https://Bella-shi-1.github.io/';
+const LINES = [
+  {id:'chenc',  name:'线路1 · 标准视频', pages:'https://github.chenc.dev/', raw:null},
+  {id:'monlor', name:'线路2 · 高速',     pages:null, raw:'https://gh.monlor.com/'},
+  {id:'mrhjx',  name:'线路3 · 备用',     pages:null, raw:'https://gitproxy.mrhjx.cn/'},
+  {id:'tbap',   name:'线路4 · 备用',     pages:null, raw:'https://github.tbap.top/'},
+  {id:'ghproxy',name:'线路5 · 备用',     pages:null, raw:'https://ghproxy.net/'},
+  {id:'dpik',   name:'线路6 · 备用',     pages:null, raw:'https://gh.dpik.top/'},
+  {id:'origin', name:'线路7 · GitHub原链', pages:'', raw:null}
+];
+const LINE_KEY = 'xiezi_line_v1';
+let lineIdx = 0, lineAuto = true;
+try {
+  const sv = JSON.parse(localStorage.getItem(LINE_KEY) || '{}');
+  if (typeof sv.idx === 'number' && sv.idx >= 0 && sv.idx < LINES.length) lineIdx = sv.idx;
+  if (typeof sv.auto === 'boolean') lineAuto = sv.auto;
+} catch(e) {}
+function saveLine(){ try { localStorage.setItem(LINE_KEY, JSON.stringify({idx:lineIdx, auto:lineAuto})); } catch(e) {} }
+function initLineSel(){
+  const sel = document.getElementById('lineSel');
+  sel.innerHTML = '<option value="auto">⚡ 自动线路（推荐）</option>' +
+    LINES.map((l,i) => `<option value="${i}">${l.name}</option>`).join('');
+  sel.value = lineAuto ? 'auto' : String(lineIdx);
+  sel.onchange = () => {
+    if (sel.value === 'auto') { lineAuto = true; lineIdx = 0; }
+    else { lineAuto = false; lineIdx = Math.min(LINES.length - 1, Math.max(0, +sel.value)); }
+    saveLine(); renderCovers(); render();
+    if (document.getElementById('mask').classList.contains('show')) showCur();
+  };
+}
+function route(url, li){
+  if (!url || url.indexOf(ORIGIN_BASE) !== 0) return url;
+  const L = LINES[Math.min(li, LINES.length - 1)];
+  if (L.raw) {
+    const rest = url.slice(ORIGIN_BASE.length);
+    const m = rest.match(/^([^/]+)\/(.+)$/);
+    if (m) return L.raw + 'https://raw.githubusercontent.com/Bella-shi-1/' + m[1] + '/main/' + m[2];
+  }
+  if (L.pages) return L.pages + url;
+  return url;
+}
 const IMG_BASE = 'https://Bella-shi-1.github.io/hanzi-writing-video/thumb/';
 function thumbOf(it){
   if (!it || !it.v) return '';
   const m = String(it.v).match(/(p\d{4})\.mp4/);
-  return m ? IMG_BASE + m[1] + '.webp' : '';
+  return m ? route(ORIGIN_BASE + 'hanzi-writing-video/' + IMG_BASE + m[1] + '.webp', lineIdx) : '';
 }
-// 真实教材封面图（取自 GitHub dev-wan/FreePEP 收录的人教版高清封面，转 WebP 存本地）
-const COVER_BASE = 'https://Bella-shi-1.github.io/hanzi-writing-video/cover/';
+// 真实教材封面图（取自 GitHub dev-wan/FreePEP 收录的人教版高清封面，转 WebP）
+const COVER_BASE = ORIGIN_BASE + 'hanzi-writing-video/cover/';
 function renderCovers(){
   document.getElementById('coverGrid').innerHTML = DATA.books.map((b, bi) => {
     const items = FLAT.filter(it => it.bi === bi && it.v);
     return `<div class="cover-card" data-book="${b.id}">
       <div class="cover-book">
-        <img class="cover-photo" loading="lazy" src="${COVER_BASE}${b.id}.webp" alt="${escapeHtml(b.title)} 语文教材封面">
+        <img class="cover-photo" loading="lazy" src="${route(COVER_BASE + b.id + '.webp', lineIdx)}" alt="${escapeHtml(b.title)} 语文教材封面">
       </div>
       <div class="cover-cap">
         <div class="cover-name">${b.title}</div>
@@ -474,12 +522,43 @@ function showCur(){
   document.getElementById('mPy').textContent = it.p || '';
   document.getElementById('mMeta').textContent = `${it.btitle} · ${it.unit} · ${it.tlabel} ${it.ttitle} · 本册第 ${it.n} 字（总第 ${it.g} 字）`;
   const box = document.getElementById('mVideoBox');
+  const info = document.getElementById('mInfo');
   if (src) {
-    box.innerHTML = `<video id="player" controls autoplay playsinline preload="metadata" src="${src}"></video>`;
-    const v = document.getElementById('player');
-    v.onerror = () => { box.innerHTML = `<div class="no-vid"><div class="big">⚠</div>视频加载失败<br><small style="opacity:.7">${escapeHtml(decodeURI(src))}</small></div>`; };
+    let lineDone = false, tried = 0;
+    const load = () => {
+      const li = Math.min(lineIdx, LINES.length - 1);
+      const u = route(src, li);
+      box.innerHTML = `<video id="player" controls autoplay playsinline preload="metadata" src="${escapeHtml(u)}"></video>`;
+      const v = document.getElementById('player');
+      let ready = false;
+      info.textContent = `正在连接 ${LINES[li].name}…`;
+      const switchLine = () => {
+        if (ready || lineDone) return;
+        clearTimeout(timer);
+        if (lineAuto && tried < LINES.length - 1) {
+          tried++;
+          lineIdx = (lineIdx + 1) % LINES.length;
+          saveLine();
+          load();
+        } else {
+          lineDone = true;
+          box.innerHTML = `<div class="no-vid"><div class="big">⚠</div>网络暂时不通<br><small style="opacity:.7">可在「线路」下拉框里手动换一条，或稍后重试</small></div>`;
+          info.textContent = `视频：${it.from} · ${it.lesson}`;
+        }
+      };
+      const timer = setTimeout(switchLine, 9000);
+      v.addEventListener('loadeddata', () => {
+        if (ready) return;
+        ready = true; lineDone = true;
+        clearTimeout(timer);
+        info.textContent = `视频：${it.from} · ${it.lesson} · ${LINES[li].name}`;
+      });
+      v.onerror = switchLine;
+    };
+    load();
   } else {
     box.innerHTML = `<div class="no-vid"><div class="big">○</div>「${it.c}」暂无对应写字视频</div>`;
+    info.textContent = '暂无写字视频';
   }
   document.getElementById('mPrev').disabled = curIdx <= 0;
   document.getElementById('mNext').disabled = curIdx >= visible.length - 1;
@@ -487,7 +566,6 @@ function showCur(){
   const done = learned.has(it.g);
   doneBtn.textContent = done ? '✓ 已学会（点击取消）' : '✓ 标记已学会';
   doneBtn.classList.toggle('ok', !done);
-  document.getElementById('mInfo').textContent = src ? `视频：${it.from} · ${it.lesson}` : '暂无写字视频';
 }
 function step(d){
   if (curIdx + d < 0 || curIdx + d >= visible.length) return;
@@ -516,7 +594,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') step(-1);
   else if (e.key === 'ArrowRight') step(1);
 });
-renderCovers(); renderBadges(); renderTabs(); saveProgress(); render();
+initLineSel(); renderCovers(); renderBadges(); renderTabs(); saveProgress(); render();
 </script>
 </body>
 </html>
